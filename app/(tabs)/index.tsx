@@ -1,9 +1,11 @@
 import { Link } from "expo-router";
 import { View, Text, Pressable } from "react-native";
+import { SafeAreaView as RNSafeAreaView, SafeAreaView } from "react-native-safe-area-context";
+
 
 export default function Home() {
     return (
-        <View className="flex-1 items-center justify-center bg-background">
+        <SafeAreaView className="flex-1 p-5 bg-background">
             <Text className="text-xl font-bold text-success">
                 Welcome to Recurly!
             </Text>
@@ -24,6 +26,6 @@ export default function Home() {
                 >
                     Claude Max Subscription</Link>
             
-        </View>
+        </SafeAreaView>
     );
 }
