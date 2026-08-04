@@ -1,5 +1,5 @@
 import { View, Text, TextInput, Pressable, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
-import { Link, useRouter, type Href } from 'expo-router';
+import { Link, Redirect, useRouter, type Href } from 'expo-router';
 import { useSignUp, useAuth } from '@clerk/expo';
 import { useState } from 'react';
 import { SafeAreaView as RNSafeAreaView, SafeAreaView } from 'react-native-safe-area-context';
@@ -7,7 +7,6 @@ import { SafeAreaView as RNSafeAreaView, SafeAreaView } from 'react-native-safe-
 
 const SignUp = () => {
   const { signUp, errors, fetchStatus } = useSignUp();
-  console.log(signUp);
   const { isSignedIn } = useAuth();
   const router = useRouter();
   // const posthog = usePostHog();
@@ -56,7 +55,6 @@ const SignUp = () => {
       await signUp.finalize({
         navigate: ({ session, decorateUrl }) => {
           if (session?.currentTask) {
-            console.log(session?.currentTask);
             return;
           }
 
@@ -85,9 +83,9 @@ const SignUp = () => {
     }
   };
 
-  // Don't show anything if already signed in or sign-up is complete
+  // Send already-authenticated users to the app
   if (signUp.status === 'complete' || isSignedIn) {
-    return null;
+    return <Redirect href="/(tabs)" />;
   }
 
   // Show verification screen if email needs verification
