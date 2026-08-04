@@ -5,6 +5,7 @@ import { HOME_BALANCE, HOME_SUBSCRIPTIONS, HOME_USER, UPCOMING_SUBSCRIPTIONS } f
 import { icons } from "@/constants/icons";
 import images from "@/constants/images";
 import { formatCurrency } from "@/lib/utils";
+import { useUser } from "@clerk/expo";
 import dayjs from "dayjs";
 import { Link } from "expo-router";
 import { useState } from "react";
@@ -14,6 +15,7 @@ import { SafeAreaView as RNSafeAreaView, SafeAreaView } from "react-native-safe-
 
 
 export default function Home() {
+    const { user } = useUser();
     const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<string | null>(null);
     return (
         <SafeAreaView className="flex-1 bg-background p-5">
@@ -23,8 +25,8 @@ export default function Home() {
                     <>
                         <View className="home-header">
                             <View className="home-user">
-                                <Image source={images.avatar} className="home-avatar" />
-                                <Text className="home-user-name">{HOME_USER.name}</Text>
+                                <Image source={user?.imageUrl ? { uri: user.imageUrl } : images.avatar} className="home-avatar" />
+                                <Text className="home-user-name">{user?.firstName || user?.fullName || HOME_USER.name}</Text>
                             </View>
                             <Image source={icons.add} className="home-add-icon" />
                         </View>
