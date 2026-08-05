@@ -11,12 +11,27 @@ import { Link } from "expo-router";
 import { useState } from "react";
 import { View, Text, Pressable, Image, FlatList, ScrollView } from "react-native";
 import { SafeAreaView as RNSafeAreaView, SafeAreaView } from "react-native-safe-area-context";
+import { getPostHog } from "@/lib/posthog";
 
 
 
 export default function Home() {
     const { user } = useUser();
     const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<string | null>(null);
+
+    const handleSubscriptionPress = (subscription: typeof HOME_SUBSCRIPTIONS[number]) => {
+        const isExpanding = expandedSubscriptionId !== subscription.id;
+        setExpandedSubscriptionId(isExpanding ? subscription.id : null);
+
+        if (isExpanding) {
+            getPostHog()?.capture('subscription_details_expanded', {
+                subscription_category: subscription.category ?? subscription.plan ?? 'unknown',
+                billing_interval: subscription.billing,
+                subscription_status: subscription.status ?? 'unknown',
+            });
+        }
+    };
+
     return (
         <SafeAreaView className="flex-1 bg-background p-5">
 
@@ -66,7 +81,7 @@ export default function Home() {
                 renderItem={({ item }) => (
                     <SubscriptionCard {...item}
                         expanded={expandedSubscriptionId === item.id}
-                        onPress={() => setExpandedSubscriptionId((currentId) => (currentId === item.id ? null : item.id))}
+                        onPress={() => handleSubscriptionPress(item)}
                     />)}
                 extraData={expandedSubscriptionId}
                 ItemSeparatorComponent={() => <View className="h-4" />}
