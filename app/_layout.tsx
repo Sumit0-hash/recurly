@@ -2,14 +2,37 @@ import "@/global.css";
 import { SplashScreen, Stack } from "expo-router";
 import {useFonts} from "expo-font"
 import { useEffect } from "react";
-import { ClerkProvider, useAuth } from '@clerk/expo';
+import { ClerkProvider, useAuth, useUser } from '@clerk/expo';
 import { tokenCache } from '@clerk/expo/token-cache';
+import { getPostHog } from '@/lib/posthog';
+import { PostHogErrorBoundary, PostHogProvider } from 'posthog-react-native';
 
 SplashScreen.preventAutoHideAsync();
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
 
 if (!publishableKey) {
   throw new Error('Add your Clerk Publishable Key to the .env file');
+}
+
+function PostHogIdentity() {
+  const { isLoaded, userId } = useAuth();
+  const { user } = useUser();
+
+  useEffect(() => {
+    if (!isLoaded || !userId) {
+      return;
+    }
+
+    const email = user?.primaryEmailAddress?.emailAddress;
+    if (email) {
+      getPostHog()?.identify(userId, { $set: { email } });
+      return;
+    }
+
+    getPostHog()?.identify(userId);
+  }, [isLoaded, user?.primaryEmailAddress?.emailAddress, userId]);
+
+  return null;
 }
 
 export default function RootLayout() {
@@ -30,9 +53,19 @@ export default function RootLayout() {
 
   if(!fontsLoaded) return null;
 
-  return( 
+  const app = (
     <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
-  <Stack screenOptions={{headerShown:false}}/>
-  </ClerkProvider>
-)
+      <PostHogIdentity />
+      <Stack screenOptions={{headerShown:false}}/>
+    </ClerkProvider>
+  )
+
+  const client = getPostHog()
+  return client ? (
+    <PostHogProvider client={client}>
+      <PostHogErrorBoundary>{app}</PostHogErrorBoundary>
+    </PostHogProvider>
+  ) : (
+    app
+  )
 }

@@ -3,13 +3,12 @@ import { Link, Redirect, useRouter, type Href } from 'expo-router';
 import { useSignUp, useAuth } from '@clerk/expo';
 import { useState } from 'react';
 import { SafeAreaView as RNSafeAreaView, SafeAreaView } from 'react-native-safe-area-context';
-// import { usePostHog } from 'posthog-react-native';
+import { getPostHog } from '@/lib/posthog';
 
 const SignUp = () => {
   const { signUp, errors, fetchStatus } = useSignUp();
   const { isSignedIn } = useAuth();
   const router = useRouter();
-  // const posthog = usePostHog();
 
   const [emailAddress, setEmailAddress] = useState('');
   const [password, setPassword] = useState('');
@@ -35,9 +34,6 @@ const SignUp = () => {
 
     if (error) {
       console.error(JSON.stringify(error, null, 2));
-      // posthog.capture('user_sign_up_failed', {
-      //     error_message: error.message,
-      // });
       return;
     }
 
@@ -58,11 +54,9 @@ const SignUp = () => {
             return;
           }
 
-          // posthog.identify(emailAddress, {
-          //     $set: { email: emailAddress },
-          //     $set_once: { sign_up_date: new Date().toISOString() },
-          // });
-          // posthog.capture('user_signed_up', { email: emailAddress });
+          getPostHog()?.capture('account_created', {
+            verification_method: 'email_code',
+          });
 
           const url = decorateUrl('/(tabs)');
           if (url.startsWith('http')) {
